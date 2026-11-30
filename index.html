@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tidy Up the Room – English Lesson Game</title>
+    <style>
+        :root {
+            --bg: #f5f0e8;
+            --card-bg: #ffffff;
+            --text: #3e3640;
+            --text-light: #6b636e;
+            --border: #e0d8ce;
+            --accent: #c9a96e;
+            --green: #5a9e6f;
+            --red: #d4786e;
+            --shadow: 0 2px 12px rgba(60, 40, 20, 0.07);
+            --radius: 14px;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            padding: 10px 12px 20px;
+            font-size: 16px;
+        }
+
+        /* Заголовок */
+        .app-header {
+            text-align: center;
+            margin-bottom: 6px;
+            width: 100%;
+            max-width: 1100px;
+        }
+        .app-header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        /* Вкладки */
+        .tabs-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 1100px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 22px;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            transition: all var(--transition);
+            white-space: nowrap;
+            min-height: 42px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .tab-btn:hover {
+            background: #f8f5ef;
+            border-color: #c9b896;
+        }
+        .tab-btn.active {
+            background: var(--green);
+            color: #fff;
+            border-color: var(--green);
+            box-shadow: 0 3px 10px rgba(90, 158, 111, 0.3);
+        }
+        .tab-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Основной контейнер */
+        .main-area {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            justify-content: center;
+            width: 100%;
+            max-width: 1100px;
+            flex-wrap: wrap;
+        }
+
+        /* Блок Task1: карточка + панель */
+        .task1-side {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 180px;
+            max-width: 220px;
+            flex-shrink: 0;
+            transition: opacity 0.25s ease;
+        }
+        .task1-side.hidden {
+            display: none;
+        }
+
+        /* Карточка предложения */
+        .sentence-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 62px;
+            transition: all 0.2s;
+            word-break: break-word;
+        }
+        .sentence-card .card-icon {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border-radius: 6px;
+            background: #fafaf8;
+            padding: 2px;
+        }
+        .sentence-card .card-text {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.3;
+        }
+        .sentence-card .card-listen {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1.5px solid #d5cec2;
+            background: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            touch-action: manipulation;
+        }
+        .sentence-card .card-listen:hover {
+            background: #fef9f0;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(201,169,110,0.12);
+        }
+        .sentence-card .card-listen:active {
+            background: #f5e8d0;
+            transform: scale(0.9);
+        }
+        .sentence-card.default-state .card-icon {
+            opacity: 0.5;
+        }
+
+        /* Панель предметов */
+        .items-panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border: 1px solid var(--border);
+        }
+        .items-panel .panel-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 2px;
+        }
+        .item-slot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            cursor: grab;
+            transition: all var(--transition);
+            border: 2px solid transparent;
+            background: #fafaf8;
+            min-height: 46px;
+            touch-action: none;
+        }
+        .item-slot:active {
+            cursor: grabbing;
+        }
+        .item-slot:hover {
+            background: #f3f0ea;
+            border-color: #e8e2d6;
+        }
+        .item-slot.placed {
+            opacity: 0.45;
+            pointer-events: none;
+            cursor: default;
+            background: #e8f0e8;
+            border-color: #c8dcc8;
+            text-decoration: line-through;
+            text-decoration-color: #aaa;
+            text-decoration-thickness: 1px;
+        }
+        .item-slot.placed .item-thumb {
+            filter: grayscale(30%);
+        }
+        .item-slot .item-thumb {
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+        .item-slot .item-thumb.plant-thumb {
+            width: 48px;
+            height: 48px;
+        }
+        .item-slot .item-thumb.ball-thumb {
+            width: 20px;
+            height: 20px;
+        }
+        .item-slot .item-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            flex: 1;
+            min-width: 0;
+            pointer-events: none;
+        }
+        .item-slot .listen-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid #d5cec2;
+            background: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            touch-action: manipulation;
+        }
+        .item-slot .listen-btn:hover {
+            background: #fef9f0;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(201,169,110,0.12);
+        }
+
+        /* Комната */
+        .room-wrapper {
+            position: relative;
+            display: inline-block;
+            line-height: 0;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            background: #e8e4dc;
+            flex-shrink: 0;
+        }
+        .room-wrapper img.room-bg {
+            display: block;
+            height: 80vh;
+            width: auto;
+            max-width: 85vw;
+            max-height: 75vh;
+            object-fit: contain;
+            pointer-events: none;
+        }
+        .room-wrapper .placed-items-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .placed-item {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            animation: popIn 0.3s cubic-bezier(0.18,0.89,0.32,1.15);
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        .placed-item.plant-placed { width: 15%; }
+        .placed-item.ball-placed { width: 5%; }
+        .placed-item.normal-placed { width: 10%; }
+
+        /* Драг-клон */
+        .drag-clone {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.85;
+            filter: drop-shadow(0 6px 14px rgba(0,0,0,0.3));
+            will-change: transform;
+        }
+
+        /* Task 2 */
+        .task2-container {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .task2-container.active {
+            display: flex;
+        }
+        .question-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 14px 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .question-card .q-label {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .question-card input {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 2px solid #e0d8ce;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #fdfcf9;
+            outline: none;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .question-card input.correct {
+            border-color: #5a9e6f !important;
+            background: #f2faf4 !important;
+            box-shadow: 0 0 0 4px rgba(90,158,111,0.1);
+        }
+        .question-card input.incorrect {
+            border-color: #d4786e !important;
+            background: #fef5f4 !important;
+            box-shadow: 0 0 0 4px rgba(212,120,110,0.1);
+        }
+        .feedback-icon {
+            font-size: 1.2rem;
+            display: none;
+        }
+        .feedback-icon.show { display: inline; }
+
+        /* Кнопки */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .btn {
+            padding: 12px 26px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            letter-spacing: 0.01em;
+            transition: all var(--transition);
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.95); }
+        .btn-check {
+            background: #4a8c5c;
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(74,140,92,0.3);
+        }
+        .btn-check:hover { background: #3d754d; }
+        .btn-reset {
+            background: #fff;
+            color: #8c4a4a;
+            border: 2px solid #e0c8c8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .btn-reset:hover { background: #fef5f5; border-color: #d4a0a0; }
+        .btn-answers {
+            background: #5a4a32;
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(90,74,50,0.3);
+        }
+        .btn-answers:hover { background: #4a3a26; }
+
+        /* Статус */
+        .status-bar {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+            min-height: 22px;
+            font-weight: 500;
+        }
+        .status-bar .count { font-weight: 700; color: #5a4a32; }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-area {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .task1-side {
+                order: 2;
+                width: 100%;
+                max-width: 100%;
+                flex-direction: column;
+            }
+            .sentence-card {
+                order: 0;
+                margin-bottom: 4px;
+            }
+            .items-panel {
+                order: 1;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                max-width: 100%;
+                gap: 4px;
+                padding: 8px 6px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: thin;
+                scrollbar-color: #d5cec2 transparent;
+            }
+            .items-panel::-webkit-scrollbar { height: 3px; }
+            .items-panel::-webkit-scrollbar-thumb { background: #d5cec2; border-radius: 4px; }
+            .items-panel .panel-title { display: none; }
+            .item-slot {
+                flex-shrink: 0;
+                flex-direction: column;
+                gap: 2px;
+                padding: 5px 8px;
+                min-height: 60px;
+                min-width: 55px;
+                justify-content: center;
+                border-radius: 12px;
+            }
+            .item-slot .item-thumb { width: 30px; height: 30px; }
+            .item-slot .item-thumb.plant-thumb { width: 38px; height: 38px; }
+            .item-slot .item-thumb.ball-thumb { width: 16px; height: 16px; }
+            .item-slot .item-label { font-size: 0.7rem; }
+            .item-slot .listen-btn { width: 24px; height: 24px; font-size: 0.8rem; }
+            .room-wrapper img.room-bg {
+                height: auto;
+                width: 90vw;
+                max-width: 90vw;
+                max-height: 50vh;
+            }
+            .btn { padding: 12px 20px; font-size: 0.9rem; min-height: 44px; border-radius: 10px; }
+            .tab-btn { padding: 8px 16px; font-size: 0.85rem; min-height: 36px; }
+            .task2-container { max-width: 100%; padding: 0 4px; }
+        }
+        @media (max-width: 400px) {
+            .room-wrapper img.room-bg { width: 94vw; max-width: 94vw; max-height: 44vh; }
+            .item-slot { min-width: 44px; padding: 4px 6px; }
+            .item-slot .item-thumb { width: 24px; height: 24px; }
+            .item-slot .item-thumb.plant-thumb { width: 30px; height: 30px; }
+            .item-slot .item-thumb.ball-thumb { width: 14px; height: 14px; }
+            .item-slot .item-label { font-size: 0.65rem; }
+            .btn { font-size: 0.8rem; padding: 10px 16px; min-height: 40px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-header">
+        <h1>🏠 Tidy Up the Room</h1>
+    </div>
+
+    <div class="tabs-row">
+        <button class="tab-btn active" id="tabTask1">📦 Task 1: Tidy Up</button>
+        <button class="tab-btn" id="tabTask2">❓ Task 2: Questions</button>
+    </div>
+
+    <div class="main-area" id="mainArea">
+        <!-- Блок Task 1 -->
+        <div class="task1-side" id="task1Side">
+            <div class="sentence-card default-state" id="sentenceCard">
+                <img class="card-icon" id="cardIcon" src="" alt="" style="display:none;">
+                <span class="card-text" id="cardText">Drag an item to its place</span>
+                <button class="card-listen" id="cardListen" title="Listen" style="display:none;">🔊</button>
+            </div>
+            <div class="items-panel" id="itemsPanel">
+                <span class="panel-title">🧸 Items</span>
+            </div>
+        </div>
+
+        <!-- Комната -->
+        <div class="room-wrapper" id="roomWrapper">
+            <img class="room-bg" id="roomImage" src="living_room.png" alt="Living Room"
+                 onerror="this.onerror=null; this.src='living_room.jpg';">
+            <div class="placed-items-layer" id="placedLayer"></div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="task2-container" id="task2Container"></div>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+        Placed: <span class="count" id="placedCount">0</span> / 10
+    </div>
+
+    <div class="btn-row" id="btnRowTask1">
+        <button class="btn btn-reset" id="btnReset">🔄 Reset All</button>
+        <button class="btn btn-check" id="btnCheckTask1">✅ Check Progress</button>
+    </div>
+    <div class="btn-row" id="btnRowTask2" style="display:none;">
+        <button class="btn btn-answers" id="btnCheckAnswers">📝 Check Answers</button>
+    </div>
+
+    <audio id="audioSuccess" preload="auto" src="success.mp3"></audio>
+    <audio id="audioError" preload="auto" src="error.mp3"></audio>
+
+    <script>
+        (function() {
+            // Конфигурация
+            const ITEMS = ['book','lamp','cup','ball','cushion','clock','frame','plant','remote','magazine'];
+            const ZONES = {
+                book:    { x1:4,  x2:12, y1:24, y2:74 },
+                lamp:    { x1:86, x2:100,y1:63, y2:70 },
+                cup:     { x1:35, x2:64, y1:75, y2:79 },
+                ball:    { x1:41, x2:58, y1:84, y2:88 },
+                cushion: { x1:31, x2:68, y1:57, y2:66 },
+                clock:   { x1:14, x2:24, y1:24, y2:55 },
+                frame:   { x1:75, x2:87, y1:22, y2:56 },
+                plant:   { x1:14, x2:21, y1:56, y2:75 },
+                remote:  { x1:30, x2:70, y1:60, y2:68 },
+                magazine:{ x1:36, x2:67, y1:74, y2:80 }
+            };
+            const ITEM_SIZES = {
+                plant: 15, ball: 5, book:10, lamp:10, cup:10,
+                cushion:10, clock:10, frame:10, remote:10, magazine:10
+            };
+            const SENTENCES = {
+                book: 'The book is in the bookcase.',
+                clock: 'The clock is on the wall next to the bookcase.',
+                plant: 'The plant is between the bookcase and the sofa.',
+                cushion: 'The cushion is on the sofa.',
+                remote: 'The remote is on the sofa.',
+                magazine: 'The magazine and the cup are on the table.',
+                cup: 'The magazine and the cup are on the table.',
+                ball: 'The tennis ball is under the table.',
+                lamp: 'The lamp is on the cupboard.',
+                frame: 'The frame is on the wall to the right of the curtains.'
+            };
+            const QUESTIONS = [
+                { id:'book', question:'Where is the book?', answer:'It is in the bookcase' },
+                { id:'clock', question:'Where is the clock?', answer:'It is on the wall next to the bookcase' },
+                { id:'plant', question:'Where is the plant?', answer:'It is between the bookcase and the sofa' },
+                { id:'ball', question:'Where is the tennis ball?', answer:'It is under the table' },
+                { id:'lamp', question:'Where is the lamp?', answer:'It is on the cupboard' }
+            ];
+
+            // DOM элементы
+            const roomImage = document.getElementById('roomImage');
+            const roomWrapper = document.getElementById('roomWrapper');
+            const placedLayer = document.getElementById('placedLayer');
+            const itemsPanel = document.getElementById('itemsPanel');
+            const sentenceCard = document.getElementById('sentenceCard');
+            const cardIcon = document.getElementById('cardIcon');
+            const cardText = document.getElementById('cardText');
+            const cardListen = document.getElementById('cardListen');
+            const task1Side = document.getElementById('task1Side');
+            const task2Container = document.getElementById('task2Container');
+            const tabTask1 = document.getElementById('tabTask1');
+            const tabTask2 = document.getElementById('tabTask2');
+            const btnRowTask1 = document.getElementById('btnRowTask1');
+            const btnRowTask2 = document.getElementById('btnRowTask2');
+            const btnReset = document.getElementById('btnReset');
+            const btnCheckTask1 = document.getElementById('btnCheckTask1');
+            const btnCheckAnswers = document.getElementById('btnCheckAnswers');
+            const audioSuccess = document.getElementById('audioSuccess');
+            const audioError = document.getElementById('audioError');
+            const statusBar = document.getElementById('statusBar');
+            const placedCountEl = document.getElementById('placedCount');
+
+            // Состояние
+            const placedItems = {};   // { itemName: { leftPercent, topPercent } }
+            let currentTab = 'task1';
+            let isDragging = false;
+            let dragItem = null;
+            let dragClone = null;
+            let dragOffsetX = 0, dragOffsetY = 0;
+
+            // ========== Утилиты ==========
+            function playSound(audioEl) {
+                if (!audioEl || audioEl.readyState < 1) return;
+                audioEl.currentTime = 0;
+                audioEl.play().catch(() => {});
+            }
+            function speak(text) {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US'; u.rate = 0.9;
+                const voices = speechSynthesis.getVoices();
+                const v = voices.find(v=>v.lang.startsWith('en-US')) || voices.find(v=>v.lang.startsWith('en'));
+                if (v) u.voice = v;
+                speechSynthesis.speak(u);
+            }
+            function normalizeAnswer(str) { return str.trim().replace(/\s+/g,' ').toLowerCase(); }
+            function updatePlacedCount() {
+                const count = Object.keys(placedItems).length;
+                placedCountEl.textContent = count;
+                if (count === 10) {
+                    statusBar.innerHTML = '✅ <span class="count">All 10 items placed!</span> — Switch to Task 2!';
+                } else {
+                    statusBar.innerHTML = 'Placed: <span class="count">'+count+'</span> / 10';
+                }
+            }
+
+            // ========== Карточка предложения ==========
+            function setSentenceCard(itemName) {
+                if (!itemName) {
+                    cardIcon.style.display = 'none';
+                    cardText.textContent = 'Drag an item to its place';
+                    cardListen.style.display = 'none';
+                    sentenceCard.classList.add('default-state');
+                } else {
+                    const src = itemName + '.png';
+                    cardIcon.src = src;
+                    cardIcon.onerror = function(){ if(this.src.endsWith('.png')) this.src = itemName+'.jpg'; };
+                    cardIcon.style.display = 'block';
+                    cardText.textContent = SENTENCES[itemName] || '';
+                    cardListen.style.display = 'flex';
+                    sentenceCard.classList.remove('default-state');
+                }
+            }
+            cardListen.addEventListener('pointerdown', (e) => {
+                e.stopPropagation(); e.preventDefault();
+                const txt = cardText.textContent;
+                if (txt && txt !== 'Drag an item to its place') speak(txt);
+            });
+            cardListen.addEventListener('click', e => e.preventDefault());
+
+            // ========== Панель предметов ==========
+            function buildItemsPanel() {
+                const title = itemsPanel.querySelector('.panel-title');
+                itemsPanel.querySelectorAll('.item-slot').forEach(el => el.remove());
+                ITEMS.forEach(item => {
+                    const slot = document.createElement('div');
+                    slot.className = 'item-slot';
+                    slot.dataset.item = item;
+                    if (placedItems[item]) slot.classList.add('placed');
+
+                    const img = document.createElement('img');
+                    img.className = 'item-thumb';
+                    if (item==='plant') img.classList.add('plant-thumb');
+                    if (item==='ball') img.classList.add('ball-thumb');
+                    img.src = item + '.png';
+                    img.onerror = function(){ if(this.src.endsWith('.png')) this.src = item+'.jpg'; };
+                    img.draggable = false;
+
+                    const label = document.createElement('span');
+                    label.className = 'item-label';
+                    label.textContent = item;
+
+                    const listenBtn = document.createElement('button');
+                    listenBtn.className = 'listen-btn';
+                    listenBtn.innerHTML = '🔊';
+                    listenBtn.addEventListener('pointerdown', e => {
+                        e.stopPropagation(); e.preventDefault();
+                        speak(SENTENCES[item]);
+                    });
+                    listenBtn.addEventListener('click', e => e.preventDefault());
+
+                    slot.appendChild(img);
+                    slot.appendChild(label);
+                    slot.appendChild(listenBtn);
+                    if (!placedItems[item]) {
+                        slot.addEventListener('pointerdown', onDragStart);
+                    }
+                    itemsPanel.appendChild(slot);
+                });
+                if (title) itemsPanel.insertBefore(title, itemsPanel.firstChild);
+            }
+
+            function refreshPanel() {
+                const slots = itemsPanel.querySelectorAll('.item-slot');
+                slots.forEach(slot => {
+                    const item = slot.dataset.item;
+                    if (placedItems[item]) {
+                        slot.classList.add('placed');
+                        slot.style.pointerEvents = 'none';
+                        slot.removeEventListener('pointerdown', onDragStart);
+                    } else {
+                        slot.classList.remove('placed');
+                        slot.style.pointerEvents = '';
+                        slot.addEventListener('pointerdown', onDragStart);
+                    }
+                });
+            }
+
+            // ========== Комната: размещение предметов ==========
+            function placeItemOnRoom(item, leftPercent, topPercent) {
+                const old = placedLayer.querySelector(`[data-item="${item}"]`);
+                if (old) old.remove();
+                const img = document.createElement('img');
+                img.className = 'placed-item';
+                img.dataset.item = item;
+                img.src = item + '.png';
+                img.onerror = function(){ if(this.src.endsWith('.png')) this.src = item+'.jpg'; };
+                img.draggable = false;
+                const size = ITEM_SIZES[item] || 10;
+                img.style.left = leftPercent + '%';
+                img.style.top = topPercent + '%';
+                img.style.width = size + '%';
+                img.style.height = 'auto';
+                if (item==='plant') img.classList.add('plant-placed');
+                else if (item==='ball') img.classList.add('ball-placed');
+                else img.classList.add('normal-placed');
+                placedLayer.appendChild(img);
+            }
+
+            function refreshAllPlaced() {
+                placedLayer.querySelectorAll('.placed-item').forEach(el => el.remove());
+                Object.entries(placedItems).forEach(([item, pos]) => {
+                    placeItemOnRoom(item, pos.leftPercent, pos.topPercent);
+                });
+            }
+
+            // ========== Drag & Drop ==========
+            function getPointerPos(e) { return { x: e.clientX, y: e.clientY }; }
+
+            function onDragStart(e) {
+                if (isDragging) return;
+                const slot = e.currentTarget;
+                const item = slot.dataset.item;
+                if (!item || placedItems[item]) return;
+                e.preventDefault();
+                isDragging = true;
+                dragItem = item;
+
+                // Обновляем карточку
+                setSentenceCard(item);
+
+                const thumb = slot.querySelector('.item-thumb');
+                const clone = document.createElement('img');
+                clone.className = 'drag-clone';
+                clone.src = thumb.src;
+                clone.draggable = false;
+                const sizePercent = ITEM_SIZES[item] || 10;
+                const roomRect = roomWrapper.getBoundingClientRect();
+                const cloneW = (sizePercent / 100) * roomRect.width;
+                clone.style.width = cloneW + 'px';
+                clone.style.height = 'auto';
+                const pos = getPointerPos(e);
+                clone.style.left = (pos.x - cloneW/2) + 'px';
+                clone.style.top = (pos.y - cloneW/2) + 'px';
+                dragOffsetX = cloneW/2;
+                dragOffsetY = cloneW/2;
+                document.body.appendChild(clone);
+                dragClone = clone;
+                slot.style.opacity = '0.5';
+                slot.style.transform = 'scale(0.95)';
+            }
+
+            function onDragMove(e) {
+                if (!isDragging || !dragClone) return;
+                e.preventDefault();
+                const pos = getPointerPos(e);
+                dragClone.style.left = (pos.x - dragOffsetX) + 'px';
+                dragClone.style.top = (pos.y - dragOffsetY) + 'px';
+            }
+
+            function onDragEnd(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                const item = dragItem;
+                const clone = dragClone;
+                const slot = itemsPanel.querySelector(`.item-slot[data-item="${item}"]`);
+                isDragging = false;
+                dragItem = null;
+                dragClone = null;
+                if (slot) { slot.style.opacity = ''; slot.style.transform = ''; }
+                if (!clone || !item) { setSentenceCard(null); return; }
+
+                const pos = getPointerPos(e);
+                const roomRect = roomWrapper.getBoundingClientRect();
+                const cloneW = clone.getBoundingClientRect().width;
+                clone.remove();
+
+                const overRoom = pos.x >= roomRect.left && pos.x <= roomRect.right &&
+                                 pos.y >= roomRect.top && pos.y <= roomRect.bottom;
+                if (!overRoom) {
+                    playSound(audioError);
+                    setSentenceCard(null);
+                    return;
+                }
+
+                const relX = pos.x - roomRect.left;
+                const relY = pos.y - roomRect.top;
+                const leftP = (relX / roomRect.width) * 100;
+                const topP = (relY / roomRect.height) * 100;
+
+                const zone = ZONES[item];
+                if (!zone) { playSound(audioError); setSentenceCard(null); return; }
+
+                const inZone = leftP >= zone.x1 && leftP <= zone.x2 && topP >= zone.y1 && topP <= zone.y2;
+                if (inZone) {
+                    placedItems[item] = { leftPercent: leftP, topPercent: topP };
+                    placeItemOnRoom(item, leftP, topP);
+                    playSound(audioSuccess);
+                    refreshPanel();
+                    updatePlacedCount();
+                } else {
+                    playSound(audioError);
+                }
+                setSentenceCard(null);
+            }
+
+            document.addEventListener('pointermove', e => { if (isDragging) onDragMove(e); }, { passive: false });
+            document.addEventListener('pointerup', e => { if (isDragging) onDragEnd(e); });
+            document.addEventListener('pointercancel', () => {
+                if (isDragging) {
+                    const clone = dragClone; const slot = itemsPanel.querySelector(`.item-slot[data-item="${dragItem}"]`);
+                    isDragging = false; dragItem = null; dragClone = null;
+                    if (slot) { slot.style.opacity = ''; slot.style.transform = ''; }
+                    if (clone) clone.remove();
+                    setSentenceCard(null);
+                }
+            });
+            document.addEventListener('touchmove', e => { if (isDragging) e.preventDefault(); }, { passive: false });
+
+            // ========== Переключение вкладок ==========
+            function switchTab(tab) {
+                currentTab = tab;
+                if (tab === 'task1') {
+                    tabTask1.classList.add('active'); tabTask2.classList.remove('active');
+                    task1Side.classList.remove('hidden');
+                    task2Container.classList.remove('active');
+                    btnRowTask1.style.display = ''; btnRowTask2.style.display = 'none';
+                    updatePlacedCount();
+                } else {
+                    tabTask2.classList.add('active'); tabTask1.classList.remove('active');
+                    task1Side.classList.add('hidden');
+                    task2Container.classList.add('active');
+                    btnRowTask1.style.display = 'none'; btnRowTask2.style.display = '';
+                    const placed = Object.keys(placedItems).length;
+                    statusBar.innerHTML = placed === 10 ?
+                        '✅ <span class="count">All items placed!</span> Answer the questions below.' :
+                        '⚠️ <span class="count">Not all items placed yet.</span> You can still answer.';
+                }
+            }
+
+            // ========== Task 2 ==========
+            function buildTask2() {
+                task2Container.innerHTML = '';
+                QUESTIONS.forEach((q, i) => {
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+                    card.innerHTML = `
+                        <label class="q-label" for="ans${i}">${i+1}. ${q.question}</label>
+                        <input type="text" id="ans${i}" placeholder="Type your answer..." autocomplete="off" spellcheck="false">
+                        <span class="feedback-icon" id="fb${i}"></span>`;
+                    task2Container.appendChild(card);
+                });
+            }
+            function checkAnswers() {
+                QUESTIONS.forEach((q, i) => {
+                    const input = document.getElementById('ans'+i);
+                    const fb = document.getElementById('fb'+i);
+                    if (!input || !fb) return;
+                    const user = normalizeAnswer(input.value);
+                    const correct = normalizeAnswer(q.answer);
+                    input.classList.remove('correct','incorrect');
+                    fb.classList.remove('show'); fb.textContent = '';
+                    if (user === '') return;
+                    if (user === correct) {
+                        input.classList.add('correct');
+                        fb.textContent = '✅'; fb.classList.add('show');
+                    } else {
+                        input.classList.add('incorrect');
+                        fb.textContent = '❌'; fb.classList.add('show');
+                    }
+                });
+            }
+
+            // ========== Сброс ==========
+            function resetAll() {
+                Object.keys(placedItems).forEach(k => delete placedItems[k]);
+                placedLayer.innerHTML = '';
+                refreshPanel();
+                updatePlacedCount();
+                QUESTIONS.forEach((_, i) => {
+                    const inp = document.getElementById('ans'+i);
+                    const fb = document.getElementById('fb'+i);
+                    if (inp) { inp.value = ''; inp.classList.remove('correct','incorrect'); }
+                    if (fb) { fb.classList.remove('show'); fb.textContent = ''; }
+                });
+                setSentenceCard(null);
+                playSound(audioError);
+            }
+
+            // ========== Обработчики кнопок ==========
+            tabTask1.addEventListener('click', ()=> switchTab('task1'));
+            tabTask2.addEventListener('click', ()=> switchTab('task2'));
+            btnReset.addEventListener('click', resetAll);
+            btnCheckTask1.addEventListener('click', ()=>{
+                const c = Object.keys(placedItems).length;
+                if (c===10) statusBar.innerHTML = '✅ <span class="count">All 10 items placed!</span> — Switch to Task 2!';
+                else statusBar.innerHTML = '⚠️ <span class="count">'+c+' / 10 items placed.</span> — '+(10-c)+' remaining.';
+            });
+            btnCheckAnswers.addEventListener('click', checkAnswers);
+
+            window.addEventListener('resize', () => {
+                clearTimeout(window._resizeTimer);
+                window._resizeTimer = setTimeout(refreshAllPlaced, 150);
+            });
+
+            // ========== Инициализация ==========
+            function init() {
+                buildItemsPanel();
+                buildTask2();
+                refreshPanel();
+                updatePlacedCount();
+                setSentenceCard(null);
+                switchTab('task1');
+                if (roomImage.complete && roomImage.clientWidth>0) refreshAllPlaced();
+                else roomImage.addEventListener('load', refreshAllPlaced, { once: true });
+                if ('speechSynthesis' in window) speechSynthesis.getVoices();
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+        })();
+    </script>
+</body>
+</html>
